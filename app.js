@@ -130,6 +130,9 @@ $("save").onclick = () => {
   store.set("saved", saved); renderSaved();
 };
 $("saved").onclick = e => { const b = e.target.closest("button"); if (b) load(saved[b.dataset.i].q); };
+const CITIES = ["Chennai", "Mumbai", "Delhi", "Bengaluru", "London", "New York", "Tokyo", "Dubai", "Singapore", "Paris", "Sydney"];
+$("popular").innerHTML = CITIES.map(c => `<button data-c="${c}">${c}</button>`).join("");
+$("popular").onclick = e => { const b = e.target.closest("button"); if (b) load(b.dataset.c); };
 $("unit").onclick = () => { unit = unit === "c" ? "f" : "c"; store.set("unit", unit); if (data) render(); else $("unit").textContent = unit === "c" ? "°C" : "°F"; };
 
 let t;
