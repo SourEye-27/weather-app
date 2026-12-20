@@ -28,6 +28,26 @@ function sky(c) {
   return c.is_day ? "clear-day" : "clear-night";
 }
 
+
+// weather illustrations (inline SVG)
+const cloud = (x, y, k, fill, cls = "") => `<g class="${cls}"><g transform="translate(${x} ${y}) scale(${k})" fill="${fill}"><circle cx="30" cy="40" r="22"/><circle cx="62" cy="26" r="28"/><circle cx="96" cy="40" r="22"/><rect x="8" y="40" width="112" height="22" rx="11"/></g></g>`;
+const lines = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const SCENES = {
+  "clear-day": () => `<defs><radialGradient id="gl"><stop offset="0" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="130" cy="90" r="98" fill="url(#gl)"/>
+    <g class="spin" style="transform-origin:130px 90px">${lines(12, i => `<line x1="130" y1="22" x2="130" y2="8" transform="rotate(${i * 30} 130 90)" stroke="#ffe27a" stroke-width="6" stroke-linecap="round"/>`)}</g>
+    <circle cx="130" cy="90" r="42" fill="#ffd54a"/>${cloud(0, 118, .75, "rgba(255,255,255,.92)", "drift")}`,
+  "clear-night": () => `<mask id="mn"><rect width="260" height="200" fill="#fff"/><circle cx="154" cy="76" r="38" fill="#000"/></mask>
+    <circle cx="130" cy="90" r="44" fill="#fdf3c4" mask="url(#mn)"/>
+    ${[[30, 30, 2.5], [200, 24, 2], [225, 90, 3], [60, 120, 2], [185, 150, 2.5], [20, 80, 1.8], [100, 15, 2]].map(([x, y, r], i) => `<circle class="twinkle" style="animation-delay:-${i * .5}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("")}`,
+  cloudy: () => cloud(30, 20, 1.1, "rgba(255,255,255,.88)", "drift") + cloud(100, 70, .95, "rgba(232,238,246,.95)", "drift2") + cloud(0, 105, .7, "rgba(255,255,255,.75)", "drift"),
+  rain: () => cloud(50, 10, 1.15, "#7d94ab", "drift") + lines(10, i => `<line x1="${64 + i * 13}" y1="${96 + (i % 3) * 6}" x2="${60 + i * 13}" y2="${110 + (i % 3) * 6}" stroke="#a9dcff" stroke-width="2.6" stroke-linecap="round" class="fall" style="animation-delay:-${(i * .11).toFixed(2)}s"/>`),
+  storm: () => cloud(50, 6, 1.15, "#4d4868", "drift") + `<polygon class="flash" points="126,84 100,134 121,134 108,184 152,120 129,120 144,84" fill="#ffd23f"/>`,
+  snow: () => cloud(50, 10, 1.15, "#c5d4e4", "drift") + lines(10, i => `<circle cx="${66 + i * 13}" cy="${96 + (i % 3) * 8}" r="3.2" fill="#fff" class="flake" style="animation-delay:-${(i * .4).toFixed(1)}s"/>`),
+  fog: () => cloud(50, 24, 1.1, "rgba(255,255,255,.8)", "drift") + [[30, 108, 150], [60, 124, 160], [20, 140, 140], [70, 156, 130]].map(([x, y, w], i) => `<g class="${i % 2 ? "drift2" : "drift"}"><rect x="${x}" y="${y}" width="${w}" height="8" rx="4" fill="rgba(80,92,104,.35)"/></g>`).join("")
+};
+const drawScene = s => { $("scene").innerHTML = `<svg viewBox="0 0 260 200">${SCENES[s]()}</svg>`; };
+
 async function api(path, params) {
   if (!KEY) throw new Error("Missing API key. Set WEATHER_API_KEY and rebuild.");
   const r = await fetch(`${BASE}/${path}?key=${KEY}&${new URLSearchParams(params)}`);
@@ -67,6 +87,7 @@ function render() {
   const s = sky(c);
   document.body.dataset.sky = s;
   startFx(s);
+  drawScene(s);
   $("app").hidden = false;
   $("place").textContent = `${data.location.name}, ${data.location.region || data.location.country}`;
   $("temp").textContent = `${T(c.temp_c)}°`;
@@ -190,4 +211,4 @@ function startFx(s) {
 }
 
 $("unit").textContent = unit === "c" ? "°C" : "°F";
-if (current) load(current.q); else setStatus("Search for a city or use your location to see the weather.");
+load(current ? current.q : "Bengaluru");

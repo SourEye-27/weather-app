@@ -58,3 +58,22 @@ dl div{padding:14px;background:var(--panel);border-radius:16px}
 dt{font-size:13px;color:var(--muted)}dd{margin:0;font-size:20px;font-weight:600}
 @media(max-width:480px){.row{grid-template-columns:48px 24px 32px 1fr 32px 40px;gap:6px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
+
+.hero{position:relative}
+.hero>*:not(#scene){position:relative;z-index:1}
+#scene{position:absolute;top:4px;right:-6px;width:min(56vw,310px);pointer-events:none}
+#scene svg{display:block;width:100%;height:auto;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+.spin{animation:spin 80s linear infinite}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+.drift2{animation:drift 19s ease-in-out infinite alternate-reverse}
+.fall{animation:fall 1s linear infinite}
+.flake{animation:fall 4s linear infinite}
+.flash{animation:flash 4s infinite}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{to{transform:translateX(26px)}}
+@keyframes fall{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(62px);opacity:0}}
+@keyframes flash{0%,60%,100%{opacity:.08}64%{opacity:1}68%{opacity:.2}72%{opacity:1}80%{opacity:.08}}
+@keyframes tw{50%{opacity:.25}}
+}
